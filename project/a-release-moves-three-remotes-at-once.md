@@ -23,7 +23,7 @@ git remote set-url --add --push origin ssh://git@codeberg.org/BelType/<name>.git
 git remote set-url --add --push origin git@github.com:BelType/<name>.git
 ```
 
-Codeberg is listed first, so a refused push stops before GitHub moves. A Codeberg push mirror (sync on commit) is the upgrade if work ever lands on Codeberg from somewhere other than this machine; it needs a GitHub token pasted into Codeberg by Egildo, which is why it is not the default. On GitHub, issues, the wiki and projects are turned off, and the description says it is a mirror and points to Codeberg.
+Codeberg is listed first. (Corrected 2026-12-09: one `git push` over two push addresses does not stop at a refusal by the first, and GitHub received the push anyway; the release script now pushes each address in turn, see the last amendment.) A Codeberg push mirror (sync on commit) is the upgrade if work ever lands on Codeberg from somewhere other than this machine; it needs a GitHub token pasted into Codeberg by Egildo, which is why it is not the default. On GitHub, issues, the wiki and projects are turned off, and the description says it is a mirror and points to Codeberg.
 
 **npm publishes only from GitHub, by trusted publishing.** A package `@beltype/<name>` is published by the workflow `.github/workflows/release.yml` in `github.com/BelType/<name>`, through npm's trusted publishing (OpenID Connect, no token), with provenance. Never from a laptop, never with a token, never `npm publish` by hand. Each package's trusted publisher on npmjs.com names the organization `BelType`, the repository and that workflow file. Corrected 2026-10-30: npm checks provenance against `repository.url` in `package.json`, which must therefore name `github.com/BelType/<name>`; Codeberg, the source, is named by `homepage` and `bugs`. An unpublished package has no settings page on npmjs.com, so its trusted publisher can be set only after a first version exists (measured 2026-10-30: `npmjs.com/package/@beltype/common/access` answers Not Found).
 
@@ -82,7 +82,7 @@ Egildo ruled the same evening, after another session renewed the token: the morn
 
 **To bring a repository in**, which is a matter of minutes:
 
-1. Copy `.github/workflows/release.yml` and `scripts/release.sh` from a finished repository. `release.sh` is edited nowhere. In the workflow, the `pnpm install` step goes if the repository has no build.
+1. Copy `.github/workflows/release.yml` and `scripts/release.sh` from a finished repository. `release.sh` is edited nowhere: it is the same file in every repository, and what a package needs checked before its release is its `prerelease` script (last amendment). In the workflow, the `pnpm install` step goes if the repository has no build.
 2. `package.json` carries `name`, `version`, `license`, `repository` (the GitHub URL, which provenance is checked against), `publishConfig.access: public` and a `files` list.
 3. `CHANGELOG.md` has a `## X.Y.Z` heading for each release, or the workflow refuses the tag.
 4. The remote has two push URLs, Codeberg first and GitHub second, as under the decision above. Adding the first one replaces the default, so Codeberg is added explicitly, and `git remote -v` is read afterwards.
@@ -92,3 +92,15 @@ Egildo ruled the same evening, after another session renewed the token: the morn
 **Handling the token.** It is never pasted into chat, and the page that shows it is never photographed. npm's copy icon often leaves the wrong text on the clipboard (measured twice on 2026-11-07, 6 characters); a script on the page that calls `navigator.clipboard.writeText` and returns only the length works, and keeps the value out of the transcript. The secret is used only in the publish step and only on tag pushes.
 
 **The deadline stands.** Both tokens expire 2027-02-05, and npm ends direct publishing for bypass-2FA tokens in January 2027. The choice between trusted publishing again and staged publishing with a passkey for each release is owed before then, and the date to act is about 2027-01-25.
+
+## Amended 2026-12-09 — the script stops at a refusal, and the package's own checks run first
+
+Egildo ruled on 2026-12-09, in the review of 2026-11-30 (ruling 8), that `scripts/release.sh` may change in two ways, and the check-only ruling of 2026-11-07 gives way to both. Measured the same day, before the change: with two push addresses, a refusal by Codeberg's did not stop the push to GitHub's, which received the commit and the tag, and the tag alone makes the workflow publish. The sentence above that said a refused push stops before GitHub moves was wrong, and is corrected where it stands.
+
+**Each address in turn.** The script walks `git remote get-url --push --all origin`, Codeberg first, and stops at the first refusal. A refusal by the first address leaves nothing pushed and removes the local tag, so the command can be run again. A refusal by a later address leaves the tag and says the push that finishes it.
+
+**HEAD must be main.** A release from another branch is refused before anything is made.
+
+**The package's own checks, before the tag.** The script runs `npm run prerelease --if-present` in the package's directory, and a failing line stops the release before the tag exists. Each package says what its checks are, in its own `prerelease` script: the six TypeScript repositories build, type-check and run their suite, prosemirror-beltype and prosemirror-fragview run theirs, and the CLI's AGPL check moved from the script to its `prerelease`, so the script is one file everywhere. A package with no such script is skipped. A package whose suite starts a browser is released under the browser lock: `lockf -t 3600 /private/tmp/beltype-browser.lock sh scripts/release.sh`.
+
+**The test.** `scripts/release-test.sh` in `common` runs the script against local bare repositories and a stub `npm`: a first address that refuses, a second that refuses, both accepting, HEAD not on main, a failing prerelease.
