@@ -1,6 +1,6 @@
 # An appended document is refused under an archival claim
 
-**Status: Decided 2026-12-16.** Egildo's ruling of 2026-12-16, on [caster#23](https://codeberg.org/BelType/caster/issues/23): laid before him as one of the refusals of [an appended document is grafted by the writer from the list](an-appended-document-is-grafted-by-the-writer-from-the-list.md), he answered "Ok for archival claims". Nothing is built.
+**Status: Decided 2026-12-16, Executed 2026-12-16.** Built on the `001-appended-document` branches of forme (`7802816`) and Caster (`d59dcb3`, proposition S112 of its `DESIGN.md`), not yet merged into either main or released. The members that do not exist yet (`a-4f`, `a-3b`, `a-3u`, `a-3a`) refuse when they are built. Egildo's ruling of 2026-12-16, on [caster#23](https://codeberg.org/BelType/caster/issues/23): laid before him as one of the refusals of [an appended document is grafted by the writer from the list](an-appended-document-is-grafted-by-the-writer-from-the-list.md), he answered "Ok for archival claims". Nothing is built.
 
 ## Context
 
