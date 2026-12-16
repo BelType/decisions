@@ -1,0 +1,45 @@
+# An appended document is grafted by the writer from the list
+
+**Status: Decided 2026-12-16.** Egildo's ruling of 2026-12-16, on [caster#23](https://codeberg.org/BelType/caster/issues/23). Two graft sites were laid before him and he took the stage after the writer; that pick was withdrawn the same hour, before anything was written, when [a union joins display lists, never finished files](a-union-joins-display-lists-never-finished-files.md) was found to refuse it. Laid before him again, he said "i'm more concerned about forme than pdf-lib", and the shape below was thought through against the real form before it was recorded. The graft's details (points 5 to 8) were laid before him in the same exchange, none was objected to, and he asked for them written up. Nothing is built.
+
+## Context
+
+A public-administration document often ships with forms: a payment slip, an application, a declaration. The issue asks that such a form travel inside the document's PDF, printed after the body, with its pages, its structure tree and its live fields. The facsimile (*a `<beltype-facsimile>` is a figure whose content is a Form XObject*, Caster's DESIGN.md S80) is the right vehicle for the preview and the wrong one for the print: a form drawn as one `Figure` loses its fields and its tags.
+
+The issue's spike appended the filled F24 after Caster's `fixtures/lists/paper.pdf` with pdf-lib, outside Caster, and veraPDF `ua2` passed it. That spike joined two finished files, which the union record refuses, and its reasons are this case's: two structure trees, two role maps, two XMP packets, colliding identifiers, all repaired after the fact.
+
+A foreign PDF has no display list, so it cannot join the list as a union's piece does. The nearest reading of the union record is that it joins the list as bytes, keyed by their SHA-256 as a face is, and the writer grafts it while it writes.
+
+The F24 the use case came from, read on 2026-12-16 (`effeventiquattrer`'s `f24-accessible.pdf`, filled): one page; 279 widgets, each one dictionary that is both the field and its widget, every one with the `Print` flag; 260 text fields, 187 of them comb fields, 66 right-aligned, 45 read-only; 17 checkboxes; 2 unsigned signature fields; 208 JavaScript keystroke actions, none naming a field; no `/MK`, `/DV`, `/Opt`, format or calculation action; one `Document` element over `Sect`, `Table`, `P` and 279 `Form` elements, a flat `ParentTree`, no `RoleMap`, `ClassMap` or `IDTree`; the value font Courier New Bold, embedded as a subset; catalog `/Lang (it)`, `/MarkInfo /Marked true`, an XMP packet.
+
+## Decision
+
+1. **The markup is the facsimile's, with one attribute saying how it prints**: `<object type="application/pdf" data="…" data-print="append">` with a fallback `<img alt>`. Cicero presents it as a facsimile canvas; Caster prints it after the body.
+2. **The author gives it pages of its own at the end of the body.** The pages Cicero presented it on never enter the list, and the source's pages are grafted in their place. An appended object that shares a page with other content, or that is not at the end of the body, refuses the print by name.
+3. **It travels in the display list, version 9**: `resources.appended`, one entry per source (`blob`, the PDF's key in `blobs`; `url`; `pages`, its page count), and a structure element of type `DocumentFragment`, `Part` in a PDF 1.7 list, that names its entry with `appended` and whose kids are the source's tree. `OutlineEntry` and `PageLabelRun` are unchanged and may name a page past `pages.length`; `info.pageCount` is the body's and the sources' together, as in the union record.
+4. **forme grafts first.** Its vendored `hayro-write` already copies through one reference map, which is what the spike needed one `PDFObjectCopier` for, and it is extended there. The TypeScript writer refuses a list with an appended document by name until it is ported.
+5. **What the graft writes**:
+   - each source page whole, with its boxes, resources, contents, `/Annots`, `/Tabs` and `/Rotate`;
+   - the source's root element retyped `DocumentFragment` in the PDF 2.0 namespace (`Part` in a 1.7 file) and carrying the source's catalog `/Lang`, or a new fragment wrapping the source's elements where its root holds more than one; the source's elements keep their own namespace, and any namespace object they bring joins the host root's `/Namespaces`;
+   - the source's `ParentTree` flattened where it has `/Kids`, its keys moved past the host's `ParentTreeNextKey`, and every `/StructParents` and `/StructParent` that names it renumbered: the page's, each annotation's, and each form XObject's, which `hayro-write` drops today;
+   - the source's `RoleMap`, `ClassMap`, `IDTree` and named destinations merged into the host's, and a clash refuses the print;
+   - the source's `/AcroForm`: `/Fields`, `/CO` concatenated, `/SigFlags` the stronger, each source's form-wide `/DA` and `/Q` copied down onto its fields that set none, and a `/DR` font name two sources use for different fonts renamed in `/DR` and in every `/DA` that names it;
+   - a widget's `/TU` copied into `/Contents` where it has neither that nor a `Lbl`, as an honest repair: ISO 14289-2, 8.10.2.3 asks for one of the two, and the text is the form's own label;
+   - one outline entry for the source, titled with the fallback's `alt`, the author's words, with the source's own outline nested under it;
+   - the source's fonts as they are, never subset again.
+6. **What the graft drops**: the source's `/Metadata`, `/Info`, `/ViewerPreferences`, `/OpenAction`, `/OutputIntents` and `/PageLabels`. The host's claim stands for the whole file.
+7. **Page labels come from the author.** A label the author gives the appended pages opens a run there; with none, the body's numbering continues. Caster does not write a word such as *Allegato* the author did not.
+8. **Refused by name, each naming the element**: an encrypted source; a font not embedded, the fields' appearance streams included, which the facsimile's check leaves out; under `ua-2` a source with no `StructTreeRoot` or not `/Marked true`; a widget with no appearance stream; document-level JavaScript; XFA; optional content, since `hayro-write` drops `/OC` and hidden content would show. A subset font that a field is filled in with is warned by name, since a reader who types a glyph the subset lacks sees nothing.
+
+Refused: grafting after the writer, on the finished bytes, which [a union joins display lists, never finished files](a-union-joins-display-lists-never-finished-files.md) refuses.
+## Consequences
+
+- The TypeScript writer is still the default (`writer: 'pdf-lib'`), so a document with an appended form prints only under `writer: 'forme'` until Egildo makes forme the default or the TypeScript writer is ported.
+- forme is held to the oracle's files (*the same list prints the same bytes*, Caster's DESIGN.md S102), and an appended document has no oracle file. Its proof is forme's own tests and veraPDF `ua2`, on the F24 and on a source chosen for every refusal.
+- Cicero owes nothing new for a one-page source: it presents the object as it presents a facsimile. A source of several pages needs Cicero to present each of them, or the preview has fewer pages than the print.
+- The fields are filled before the list, by [a form is filled before the list](a-form-is-filled-before-the-list.md); under an archival claim the append is refused, by [an appended document is refused under an archival claim](an-appended-document-is-refused-under-an-archival-claim.md).
+- **Proposed, not ruled**:
+  - a signed source: its pages grafted, its signature field arriving unsigned with the report saying so, and the signed original carried whole as an attachment on the fragment, its relationship `source`, where the signature still verifies. A signature is a hash over a byte range of the source file and cannot survive the copy. Egildo said refusing it "is not that a good idea if i want to do it intentionally". Signing the printed file afterwards already works, and the F24's unsigned signature fields stay signable;
+  - field names stay as authored, and a clash refuses the print unless the author names a prefix, `data-field-prefix` on the object. Two copies of one form clash on every name, and same-named fields in PDF are one field sharing one value; a silent prefix would rename fields that scripts and data imports find by name.
+- **To re-assess in a second round**, which Egildo asked for soon: document-level JavaScript, refused here, and carrying it for one source, since two sources share one global script namespace; scripts that name page numbers, which shift when the pages move; optional content; XFA; the TypeScript writer's port; inserting a document in the middle of the body rather than after it; PDF/A-3 associated files as an alternative to appending.
+- **Not checked**: that veraPDF accepts a source's elements in the PDF 1.7 namespace under a `Part` in a 1.7 file (the spike printed 2.0 only); that `hayro-write` can be extended to annotations, the structure tree and `/AcroForm` without forking further from its upstream.
