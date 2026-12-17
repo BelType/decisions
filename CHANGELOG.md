@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **An appended document is grafted by the writer from the list, amended** (project, 2026-12-17): a clash in the `RoleMap`, `ClassMap`, `IDTree` or named destinations refuses by name, a `RoleMap` name mapped to the same role twice excepted; an unsigned signature field with no appearance is given an empty one and counted, and the printed F24 is proved signable by signing both its fields in a test (pyHanko, a development tool). The status line corrected: forme writes a clashing `RoleMap` or `ClassMap` name twice. Nothing built.
 - *An appended document is grafted by the writer from the list* and *an appended document is refused under an archival claim* marked executed (2026-12-16: forme `7802816`, Caster `d59dcb3`, on their `001-appended-document` branches), the first but for the refusal of a `ClassMap` or named-destination clash.
 - **The Rust writer is built for speed, amended** (project, 2026-12-16): the budget is raised from 1 600 000 to 1 750 000 bytes for the appended document's graft, which takes the module and its glue to 1 687 882; the module stays built for speed.
 - The four records of the PDF 1.7 family marked executed (2026-11-19: forme's main, `@beltype/caster` 0.2.13, `@beltype/cli` 0.1.17), and *a mail merge seats the template for every customer* given its release line.
