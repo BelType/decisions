@@ -33,4 +33,5 @@ Refused: `<object type="application/vnd.adobe.xfdf" data="….xfdf">`, the XFDF 
 - `effeventiquattrer`'s `toFields()` already produces names and values; it writes them as XFDF, and the F24's logic stays its own.
 - The mode of each field, which XFDF has no word for, is [a field is live unless the document says otherwise](a-field-is-live-unless-the-document-says-otherwise.md).
 - **To re-assess in a second round**, which Egildo asked for soon: binary FDF, which has PDF syntax and needs its own reader, and which nobody has asked for; rich text in `<value-richtext>`; the return trip, a citizen filling the live fields and the office reading them back as XFDF, which is the viewer's export and not Caster's.
+- **Second round, 2026-12-17** (Egildo's "All as proposed"): binary FDF and `<value-richtext>` stay refused, each reopened only with a real document that needs it; the return trip is closed, since reading filled fields back out is the viewer's export and not Caster's.
 - **Not checked**: which producers write `<ids>`, and whether a host's XFDF names fields by nesting or by dotted names in one `name` (both build the same full name, and both are read).
